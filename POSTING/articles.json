@@ -1,16 +1,16 @@
 {
   "categories": [
-    "RATE"
+    "TESTAJA"
   ],
   "articles": [
     {
       "id": "ARTIKEL001",
       "fileName": "ARTIKEL_001.html",
       "filePath": "/POSTING/ARTIKEL_001.html",
-      "title": "RATE MALAYSIA",
-      "category": "RATE",
-      "htmlContent": "RATE MALAYSIA",
-      "plainText": "RATE MALAYSIA",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "TEST",
+      "plainText": "TEST",
       "firstImageSrc": null,
       "hasVideo": false,
       "createdAt": "30 Des 2026"
