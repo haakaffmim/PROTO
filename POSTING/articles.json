@@ -1,40 +1,16 @@
 {
   "categories": [
-    "INFORMASI"
+    "RATE"
   ],
   "articles": [
-    {
-      "id": "ARTIKEL003",
-      "fileName": "ARTIKEL_003.html",
-      "filePath": "/POSTING/ARTIKEL_003.html",
-      "title": "RATE SINGAPORE",
-      "category": "INFORMASI",
-      "htmlContent": "CONTOH RATE SINGAPORE",
-      "plainText": "CONTOH RATE SINGAPORE",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL002",
-      "fileName": "ARTIKEL_002.html",
-      "filePath": "/POSTING/ARTIKEL_002.html",
-      "title": "RATE SINGAPORE",
-      "category": "INFORMASI",
-      "htmlContent": "CONTOH RATE SINGAPORE",
-      "plainText": "CONTOH RATE SINGAPORE",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
     {
       "id": "ARTIKEL001",
       "fileName": "ARTIKEL_001.html",
       "filePath": "/POSTING/ARTIKEL_001.html",
-      "title": "RATE SINGAPORE",
-      "category": "INFORMASI",
-      "htmlContent": "CONTOH RATE SINGAPORE",
-      "plainText": "CONTOH RATE SINGAPORE",
+      "title": "RATE MALAYSIA",
+      "category": "RATE",
+      "htmlContent": "RATE MALAYSIA",
+      "plainText": "RATE MALAYSIA",
       "firstImageSrc": null,
       "hasVideo": false,
       "createdAt": "30 Des 2026"
