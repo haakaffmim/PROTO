@@ -1,10 +1,24 @@
 {
+  "updatedAt": "2026-12-30T09:21:28.106Z",
   "categories": [
     "TESTAJA",
     "RATE",
-    "TUTORIAL"
+    "TUTORIAL",
+    "INFORMASI"
   ],
   "articles": [
+    {
+      "id": "ARTIKEL014",
+      "fileName": "ARTIKEL_014.html",
+      "filePath": "/POSTING/ARTIKEL_014.html",
+      "title": "Daftar barang yang bisa di kirim ke Singapore",
+      "category": "INFORMASI",
+      "htmlContent": "Berikut daftar barang yang bisa di kirim ke singapore",
+      "plainText": "Berikut daftar barang yang bisa di kirim ke singapore",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
     {
       "id": "ARTIKEL013",
       "fileName": "ARTIKEL_013.html",
@@ -13,90 +27,6 @@
       "category": "TUTORIAL",
       "htmlContent": "TUTORIAL INBOUND",
       "plainText": "TUTORIAL INBOUND",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL012",
-      "fileName": "ARTIKEL_012.html",
-      "filePath": "/POSTING/ARTIKEL_012.html",
-      "title": "test2",
-      "category": "RATE",
-      "htmlContent": "test",
-      "plainText": "test",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL001",
-      "fileName": "ARTIKEL_001.html",
-      "filePath": "/POSTING/ARTIKEL_001.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "TEST",
-      "plainText": "TEST",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL006",
-      "fileName": "ARTIKEL_006.html",
-      "filePath": "/POSTING/ARTIKEL_006.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "rate",
-      "plainText": "rate",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL005",
-      "fileName": "ARTIKEL_005.html",
-      "filePath": "/POSTING/ARTIKEL_005.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "rate",
-      "plainText": "rate",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL004",
-      "fileName": "ARTIKEL_004.html",
-      "filePath": "/POSTING/ARTIKEL_004.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "rate",
-      "plainText": "rate",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL003",
-      "fileName": "ARTIKEL_003.html",
-      "filePath": "/POSTING/ARTIKEL_003.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "rate",
-      "plainText": "rate",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL002",
-      "fileName": "ARTIKEL_002.html",
-      "filePath": "/POSTING/ARTIKEL_002.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "rate",
-      "plainText": "rate",
       "firstImageSrc": null,
       "hasVideo": false,
       "createdAt": "30 Des 2026"
