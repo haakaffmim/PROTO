@@ -513,6 +513,31 @@
             return await putRes.json();
         }
 
+        // Tarik daftar artikel & kategori terbaru dari POSTING/articles.json di GitHub sebelum publish agar tidak menimpa data lama
+        async function fetchRemotePostingManifest(cfg) {
+            try {
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/POSTING/articles.json?ref=${encodeURIComponent(cfg.branch)}`;
+                const res = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) return null;
+                const fileMeta = await res.json();
+                if (!fileMeta.content) return null;
+                const binStr = atob(fileMeta.content.replace(/\n/g, ''));
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) {
+                    bytes[i] = binStr.charCodeAt(i);
+                }
+                const decodedText = new TextDecoder().decode(bytes);
+                return JSON.parse(decodedText);
+            } catch (e) {
+                return null;
+            }
+        }
+
         function loadSavedData() {
             try {
                 const savedCats = window.localStorage.getItem(STORAGE_KEY_CATEGORIES);
@@ -723,10 +748,18 @@
                 try {
                     const rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
                     const postingDirHandle = await rootDirHandle.getDirectoryHandle('POSTING', { create: true });
+
+                    // Simpan file ARTIKEL_XXX.html di dalam /POSTING/
                     const fileHandle = await postingDirHandle.getFileHandle(article.fileName, { create: true });
                     const writable = await fileHandle.createWritable();
                     await writable.write(standaloneHtml);
                     await writable.close();
+
+                    // Simpan juga /POSTING/articles.json agar index.html selalu otomatis memuat semua artikel
+                    const manifestHandle = await postingDirHandle.getFileHandle('articles.json', { create: true });
+                    const manifestWritable = await manifestHandle.createWritable();
+                    await manifestWritable.write(JSON.stringify({ categories, articles }, null, 2));
+                    await manifestWritable.close();
                     return true;
                 } catch (err) {
                     if (err && err.name === 'AbortError') return false;
@@ -952,6 +985,25 @@
             const firstImgEl = editor.querySelector('img');
             const firstImageSrc = firstImgEl ? firstImgEl.getAttribute('src') : null;
             const hasVideo = editor.querySelector('video, iframe') !== null;
+
+            const ghCfg = getGithubConfig();
+            if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+                const remoteManifest = await fetchRemotePostingManifest(ghCfg);
+                if (remoteManifest) {
+                    if (Array.isArray(remoteManifest.articles)) {
+                        const existingIds = new Set(articles.map(a => a.id));
+                        remoteManifest.articles.forEach(rArt => {
+                            if (!existingIds.has(rArt.id)) articles.push(rArt);
+                        });
+                    }
+                    if (Array.isArray(remoteManifest.categories)) {
+                        remoteManifest.categories.forEach(rCat => {
+                            if (!categories.includes(rCat)) categories.push(rCat);
+                        });
+                    }
+                }
+            }
+
             const generated = generateNextArticleId();
 
             const newArticle = {
