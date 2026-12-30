@@ -5,6 +5,30 @@
   ],
   "articles": [
     {
+      "id": "ARTIKEL012",
+      "fileName": "ARTIKEL_012.html",
+      "filePath": "/POSTING/ARTIKEL_012.html",
+      "title": "test2",
+      "category": "RATE",
+      "htmlContent": "test",
+      "plainText": "test",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
+    {
+      "id": "ARTIKEL001",
+      "fileName": "ARTIKEL_001.html",
+      "filePath": "/POSTING/ARTIKEL_001.html",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "TEST",
+      "plainText": "TEST",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
+    {
       "id": "ARTIKEL006",
       "fileName": "ARTIKEL_006.html",
       "filePath": "/POSTING/ARTIKEL_006.html",
@@ -60,18 +84,6 @@
       "category": "TESTAJA",
       "htmlContent": "rate",
       "plainText": "rate",
-      "firstImageSrc": null,
-      "hasVideo": false,
-      "createdAt": "30 Des 2026"
-    },
-    {
-      "id": "ARTIKEL001",
-      "fileName": "ARTIKEL_001.html",
-      "filePath": "/POSTING/ARTIKEL_001.html",
-      "title": "RATE MALAYSIA",
-      "category": "RATE",
-      "htmlContent": "RATE MALAYSIA",
-      "plainText": "RATE MALAYSIA",
       "firstImageSrc": null,
       "hasVideo": false,
       "createdAt": "30 Des 2026"
