@@ -1,16 +1,77 @@
 {
   "categories": [
-    "TESTAJA"
+    "TESTAJA",
+    "RATE"
   ],
   "articles": [
+    {
+      "id": "ARTIKEL006",
+      "fileName": "ARTIKEL_006.html",
+      "filePath": "/POSTING/ARTIKEL_006.html",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "rate",
+      "plainText": "rate",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
+    {
+      "id": "ARTIKEL005",
+      "fileName": "ARTIKEL_005.html",
+      "filePath": "/POSTING/ARTIKEL_005.html",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "rate",
+      "plainText": "rate",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
+    {
+      "id": "ARTIKEL004",
+      "fileName": "ARTIKEL_004.html",
+      "filePath": "/POSTING/ARTIKEL_004.html",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "rate",
+      "plainText": "rate",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
+    {
+      "id": "ARTIKEL003",
+      "fileName": "ARTIKEL_003.html",
+      "filePath": "/POSTING/ARTIKEL_003.html",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "rate",
+      "plainText": "rate",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
+    {
+      "id": "ARTIKEL002",
+      "fileName": "ARTIKEL_002.html",
+      "filePath": "/POSTING/ARTIKEL_002.html",
+      "title": "TEST",
+      "category": "TESTAJA",
+      "htmlContent": "rate",
+      "plainText": "rate",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
     {
       "id": "ARTIKEL001",
       "fileName": "ARTIKEL_001.html",
       "filePath": "/POSTING/ARTIKEL_001.html",
-      "title": "TEST",
-      "category": "TESTAJA",
-      "htmlContent": "TEST",
-      "plainText": "TEST",
+      "title": "RATE MALAYSIA",
+      "category": "RATE",
+      "htmlContent": "RATE MALAYSIA",
+      "plainText": "RATE MALAYSIA",
       "firstImageSrc": null,
       "hasVideo": false,
       "createdAt": "30 Des 2026"
