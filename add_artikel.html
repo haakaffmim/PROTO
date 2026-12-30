@@ -532,4 +532,552 @@
                     cache: 'no-store'
                 });
                 if (!res.ok) return null;
-// ... existing code ... -->
+                const meta = await res.json();
+                const binStr = atob(meta.content.replace(/\n/g, ''));
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ==========================================
+        // PENYIMPANAN & GENERATOR ID / HTML
+        // ==========================================
+        function loadSavedData() {
+            try {
+                const savedCats = window.localStorage.getItem(STORAGE_KEY_CATEGORIES);
+                const savedArts = window.localStorage.getItem(STORAGE_KEY_ARTICLES);
+                categories = savedCats ? JSON.parse(savedCats) : [];
+                articles = savedArts ? JSON.parse(savedArts) : [];
+            } catch (e) {
+                categories = [];
+                articles = [];
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                window.localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+                window.localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
+            } catch (e) {
+                showToast('Gagal menyimpan ke memori browser (ukuran file terlalu besar).', 'error');
+            }
+        }
+
+        function generateNextArticleId() {
+            let lastNumber = 0;
+            try {
+                lastNumber = parseInt(window.localStorage.getItem(STORAGE_KEY_COUNTER) || '0', 10);
+            } catch (e) {}
+
+            articles.forEach(art => {
+                if (typeof art.id === 'string' && art.id.startsWith('ARTIKEL')) {
+                    const numPart = parseInt(art.id.replace(/[^0-9]/g, ''), 10);
+                    if (!isNaN(numPart) && numPart > lastNumber) {
+                        lastNumber = numPart;
+                    }
+                }
+            });
+
+            const nextNumber = lastNumber + 1;
+            try {
+                window.localStorage.setItem(STORAGE_KEY_COUNTER, String(nextNumber));
+            } catch (e) {}
+
+            const formattedNum = String(nextNumber).padStart(3, '0');
+            return {
+                id: 'ARTIKEL' + formattedNum,
+                fileName: 'ARTIKEL_' + formattedNum + '.html',
+                filePath: '/POSTING/ARTIKEL_' + formattedNum + '.html'
+            };
+        }
+
+        function buildStandaloneArticleHtml(article) {
+            return [
+                '<!DOCTYPE html>',
+                '<html lang="id">',
+                '<head>',
+                '    <meta charset="UTF-8">',
+                '    <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+                '    <title>' + escapeHtml(article.title) + ' (' + escapeHtml(article.id) + ')</title>',
+                '    <link rel="preconnect" href="https://fonts.googleapis.com">',
+                '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+                '    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">',
+                '    <style>',
+                '        * { box-sizing: border-box; }',
+                '        body { font-family: "Inter", sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 2.5rem 1rem; }',
+                '        .container { max-width: 56rem; margin: 0 auto; }',
+                '        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }',
+                '        .header { border-bottom: 1px solid #f1f5f9; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }',
+                '        .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }',
+                '        .badge-id { font-family: monospace; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 9999px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }',
+                '        .badge-cat { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 9999px; background: #eef2ff; color: #4338ca; }',
+                '        .date { font-size: 0.75rem; color: #64748b; }',
+                '        h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin: 0; line-height: 1.25; }',
+                '        .article-rendered-content { line-height: 1.7; font-size: 1rem; color: #334155; }',
+                '        .article-rendered-content ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }',
+                '        .article-rendered-content ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }',
+                '        .article-rendered-content h2 { font-size: 1.35rem; font-weight: 700; margin: 0.75rem 0 0.35rem; color: #0f172a; }',
+                '        .article-rendered-content img { max-width: 100%; border-radius: 0.75rem; margin: 0.75rem 0; border: 1px solid #e2e8f0; }',
+                '        .article-rendered-content video, .article-rendered-content iframe { max-width: 100%; border-radius: 0.75rem; margin: 0.75rem 0; }',
+                '        .back-link { display: inline-block; margin-bottom: 1.25rem; font-size: 0.875rem; font-weight: 500; color: #4f46e5; text-decoration: none; }',
+                '    </style>',
+                '</head>',
+                '<body>',
+                '    <div class="container">',
+                '        <a href="../index.html" class="back-link">&larr; Kembali ke Daftar Artikel</a>',
+                '        <article class="card">',
+                '            <div class="header">',
+                '                <div class="meta">',
+                '                    <span class="badge-id">ID: ' + escapeHtml(article.id) + '</span>',
+                '                    <span class="badge-cat">' + escapeHtml(article.category) + '</span>',
+                '                    <span class="date">&bull;</span>',
+                '                    <span class="date">' + escapeHtml(article.createdAt) + '</span>',
+                '                </div>',
+                '                <h1>' + escapeHtml(article.title) + '</h1>',
+                '            </div>',
+                '            <div class="article-rendered-content">' + article.htmlContent + '</div>',
+                '        </article>',
+                '    </div>',
+                '</body>',
+                '</html>'
+            ].join('\n');
+        }
+
+        async function saveToLocalPostingFolder(article, standaloneHtml) {
+            if (typeof window.showDirectoryPicker === 'function') {
+                try {
+                    const rootDir = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    const postingDir = await rootDir.getDirectoryHandle('POSTING', { create: true });
+                    const fileHandle = await postingDir.getFileHandle(article.fileName, { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(standaloneHtml);
+                    await writable.close();
+                    return true;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return false;
+                }
+            }
+
+            const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = article.fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return true;
+        }
+
+        // ==========================================
+        // MANAJEMEN KATEGORI (TAMBAH & HAPUS)
+        // ==========================================
+        function openCategoryModal() {
+            const modal = document.getElementById('category-modal');
+            const input = document.getElementById('new-category-name');
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            setTimeout(() => {
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function closeCategoryModal() {
+            const modal = document.getElementById('category-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleAddCategory(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-category-name');
+            const newCat = input ? input.value.trim() : '';
+
+            if (!newCat) return;
+
+            const exists = categories.some(c => c.toLowerCase() === newCat.toLowerCase());
+            if (exists) {
+                showToast('Kategori tersebut sudah ada.', 'error');
+                return;
+            }
+
+            categories.push(newCat);
+            saveDataToStorage();
+            renderCategorySelect(newCat);
+            closeCategoryModal();
+            showToast('Kategori "' + newCat + '" berhasil ditambahkan!', 'success');
+        }
+
+        function renderCategorySelect(selectedValue = '') {
+            const select = document.getElementById('article-category');
+            const emptyBadge = document.getElementById('category-empty-badge');
+            if (!select) return;
+
+            select.innerHTML = '';
+
+            if (categories.length === 0) {
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = '-- Belum ada kategori (Silakan Add Category) --';
+                select.appendChild(defaultOpt);
+                if (emptyBadge) emptyBadge.classList.remove('hidden');
+            } else {
+                const placeholderOpt = document.createElement('option');
+                placeholderOpt.value = '';
+                placeholderOpt.textContent = '-- Pilih Kategori --';
+                select.appendChild(placeholderOpt);
+
+                categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat;
+                    opt.textContent = cat;
+                    if (cat === selectedValue) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                if (emptyBadge) emptyBadge.classList.add('hidden');
+            }
+
+            updateDeleteCategoryBtn();
+        }
+
+        function updateDeleteCategoryBtn() {
+            const select = document.getElementById('article-category');
+            const deleteBtn = document.getElementById('btn-delete-category');
+            if (!select || !deleteBtn) return;
+
+            if (select.value) {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.classList.add('inline-flex');
+            } else {
+                deleteBtn.classList.add('hidden');
+                deleteBtn.classList.remove('inline-flex');
+            }
+        }
+
+        function handleDeleteSelectedCategory() {
+            const select = document.getElementById('article-category');
+            const targetCat = select ? select.value : '';
+            if (!targetCat) return;
+
+            categories = categories.filter(c => c !== targetCat);
+            saveDataToStorage();
+            renderCategorySelect('');
+            showToast('Kategori "' + targetCat + '" berhasil dihapus.', 'success');
+        }
+
+        // ==========================================
+        // RICH TEXT EDITOR & SISIP MEDIA TERPADU
+        // ==========================================
+        function execEditorCmd(command, value = null) {
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(command, false, value);
+        }
+
+        function formatHeading() {
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand('formatBlock', false, 'H2');
+        }
+
+        function saveSelection() {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                const editor = document.getElementById('article-rich-editor');
+                if (editor && editor.contains(range.commonAncestorContainer)) {
+                    savedEditorRange = range.cloneRange();
+                }
+            }
+        }
+
+        function restoreSelection() {
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+            editor.focus();
+            if (savedEditorRange) {
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(savedEditorRange);
+            }
+        }
+
+        function openMediaModal(type) {
+            currentMediaType = type;
+            saveSelection();
+
+            const modal = document.getElementById('media-modal');
+            const title = document.getElementById('media-modal-title');
+            const label = document.getElementById('media-url-label');
+            const urlInput = document.getElementById('media-url-input');
+            const fileInput = document.getElementById('media-file-input');
+            const captionInput = document.getElementById('media-caption-input');
+            const iconBox = document.getElementById('media-modal-icon-box');
+
+            if (urlInput) urlInput.value = '';
+            if (fileInput) fileInput.value = '';
+            if (captionInput) captionInput.value = '';
+
+            if (type === 'image') {
+                if (title) title.textContent = 'Sisipkan Gambar';
+                if (label) label.textContent = 'URL Gambar';
+                if (urlInput) urlInput.placeholder = 'https://contoh.com/gambar.jpg';
+                if (fileInput) fileInput.accept = 'image/*';
+                if (iconBox) {
+                    iconBox.className = 'bg-emerald-50 text-emerald-600 p-2 rounded-xl';
+                    iconBox.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+                }
+            } else {
+                if (title) title.textContent = 'Sisipkan Video';
+                if (label) label.textContent = 'URL Video (YouTube / MP4)';
+                if (urlInput) urlInput.placeholder = 'https://www.youtube.com/watch?v=... atau https://contoh.com/video.mp4';
+                if (fileInput) fileInput.accept = 'video/*';
+                if (iconBox) {
+                    iconBox.className = 'bg-rose-50 text-rose-600 p-2 rounded-xl';
+                    iconBox.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>';
+                }
+            }
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeMediaModal() {
+            const modal = document.getElementById('media-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function extractYouTubeEmbedUrl(url) {
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return match && match[1] ? 'https://www.youtube.com/embed/' + match[1] : null;
+        }
+
+        function handleInsertMedia(event) {
+            event.preventDefault();
+            const urlInput = document.getElementById('media-url-input');
+            const fileInput = document.getElementById('media-file-input');
+            const captionInput = document.getElementById('media-caption-input');
+
+            const urlVal = urlInput ? urlInput.value.trim() : '';
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            const caption = captionInput ? captionInput.value.trim() : '';
+
+            if (!urlVal && !file) {
+                showToast('Masukkan URL atau pilih file terlebih dahulu.', 'error');
+                return;
+            }
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    insertMediaHtmlToEditor(e.target.result, caption, true);
+                    closeMediaModal();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                insertMediaHtmlToEditor(urlVal, caption, false);
+                closeMediaModal();
+            }
+        }
+
+        function insertMediaHtmlToEditor(src, caption, isLocalFile) {
+            restoreSelection();
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+
+            const captionHtml = caption
+                ? '<p style="text-align:center;font-size:0.8rem;color:#64748b;margin-top:0.25rem;">' + escapeHtml(caption) + '</p>'
+                : '';
+
+            let mediaWrapper = '';
+            if (currentMediaType === 'image') {
+                mediaWrapper = '<div contenteditable="false" style="margin: 1rem 0;"><img src="' + src + '" alt="' + escapeHtml(caption || 'Gambar Artikel') + '" style="max-height: 450px; margin: 0 auto;" onerror="this.onerror=null;this.src=\'https://placehold.co/800x400/e2e8f0/475569?text=Gambar+Tidak+Valid\';">' + captionHtml + '</div><p><br></p>';
+            } else {
+                const ytEmbed = !isLocalFile ? extractYouTubeEmbedUrl(src) : null;
+                if (ytEmbed) {
+                    mediaWrapper = '<div contenteditable="false" style="margin: 1rem 0;"><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:0.75rem;"><iframe src="' + ytEmbed + '" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>' + captionHtml + '</div><p><br></p>';
+                } else {
+                    mediaWrapper = '<div contenteditable="false" style="margin: 1rem 0;"><video src="' + src + '" controls style="width:100%;max-height:450px;background:#0f172a;"></video>' + captionHtml + '</div><p><br></p>';
+                }
+            }
+
+            document.execCommand('insertHTML', false, mediaWrapper);
+            showToast((currentMediaType === 'image' ? 'Gambar' : 'Video') + ' berhasil disisipkan ke dalam konten!', 'success');
+        }
+
+        // ==========================================
+        // PUBLIKASI & AUTO-COMMIT KE GITHUB / LOKAL
+        // ==========================================
+        async function handlePublishArticle(event) {
+            event.preventDefault();
+
+            const titleInput = document.getElementById('article-title');
+            const categorySelect = document.getElementById('article-category');
+            const editor = document.getElementById('article-rich-editor');
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+
+            const title = titleInput ? titleInput.value.trim() : '';
+            const category = categorySelect ? categorySelect.value.trim() : '';
+            const htmlContent = editor ? editor.innerHTML.trim() : '';
+            const plainText = editor ? editor.textContent.trim() : '';
+
+            if (!title) {
+                showToast('Judul artikel wajib diisi.', 'error');
+                if (titleInput) titleInput.focus();
+                return;
+            }
+
+            if (!category) {
+                showToast('Silakan pilih atau tambahkan kategori terlebih dahulu.', 'error');
+                if (categorySelect) categorySelect.focus();
+                return;
+            }
+
+            const hasMedia = editor && editor.querySelector('img, video, iframe') !== null;
+            if (!plainText && !hasMedia) {
+                showToast('Isi konten artikel tidak boleh kosong.', 'error');
+                if (editor) editor.focus();
+                return;
+            }
+
+            const ghCfg = getGithubConfig();
+            if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span>Mengirim ke GitHub...</span>';
+                }
+                const remoteManifest = await fetchRemotePostingManifest(ghCfg);
+                if (remoteManifest && Array.isArray(remoteManifest.articles)) {
+                    const mergedMap = new Map();
+                    remoteManifest.articles.forEach(a => mergedMap.set(a.id, a));
+                    articles.forEach(a => mergedMap.set(a.id, a));
+                    articles = Array.from(mergedMap.values());
+                }
+            }
+
+            const firstImgEl = editor.querySelector('img');
+            const firstImageSrc = firstImgEl ? firstImgEl.getAttribute('src') : null;
+            const hasVideo = editor.querySelector('video, iframe') !== null;
+            const generated = generateNextArticleId();
+
+            const newArticle = {
+                id: generated.id,
+                fileName: generated.fileName,
+                filePath: generated.filePath,
+                title,
+                category,
+                htmlContent,
+                plainText,
+                firstImageSrc,
+                hasVideo,
+                createdAt: new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                })
+            };
+
+            articles.unshift(newArticle);
+            saveDataToStorage();
+            const standaloneHtml = buildStandaloneArticleHtml(newArticle);
+
+            if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+                try {
+                    await commitFileToGithub(
+                        ghCfg,
+                        'POSTING/' + newArticle.fileName,
+                        standaloneHtml,
+                        'Publish ' + newArticle.id + ': ' + newArticle.title
+                    );
+
+                    const manifestJson = JSON.stringify({
+                        updatedAt: new Date().toISOString(),
+                        categories: categories,
+                        articles: articles
+                    }, null, 2);
+
+                    await commitFileToGithub(
+                        ghCfg,
+                        'POSTING/articles.json',
+                        manifestJson,
+                        'Update POSTING/articles.json (' + newArticle.id + ')'
+                    );
+
+                    showToast('Berhasil auto-commit POSTING/' + newArticle.fileName + ' ke GitHub!', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 900);
+                } catch (err) {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<span>Publikasikan Artikel</span>';
+                    }
+                    showToast('Gagal commit ke GitHub: ' + err.message, 'error');
+                }
+                return;
+            }
+
+            await saveToLocalPostingFolder(newArticle, standaloneHtml);
+            showToast('File ' + generated.filePath + ' berhasil dibuat!', 'success');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 600);
+        }
+
+        // ==========================================
+        // UTILITAS & INISIALISASI HALAMAN
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const existing = document.getElementById('app-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'app-toast';
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = 'fixed bottom-5 right-5 z-50 ' + bgClass + ' text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-all';
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                if (toast && toast.parentNode) toast.remove();
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                loadSavedData();
+                renderCategorySelect();
+                updateGithubStatusBadge();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        });
+    </script>
+</body>
+</html>
