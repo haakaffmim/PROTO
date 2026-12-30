@@ -398,9 +398,11 @@
         const STORAGE_KEY_CATEGORIES = 'cari_artikel_categories_v1';
         const STORAGE_KEY_COUNTER = 'cari_artikel_counter_v1';
         const STORAGE_KEY_GITHUB = 'cari_artikel_github_cfg_v1';
+        const STORAGE_KEY_DELETED_IDS = 'cari_artikel_deleted_ids_v1';
 
         let categories = [];
         let articles = [];
+        let deletedIds = [];
         let currentMediaType = 'image';
         let savedEditorRange = null;
 
@@ -491,7 +493,6 @@
             return btoa(binString);
         }
 
-        // Commit otomatis file HTML artikel & database index ke repositori GitHub via GitHub REST API
         async function commitFileToGithub(cfg, repoFilePath, contentString, commitMessage, retryCount = 0) {
             const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${repoFilePath}`;
             const headers = {
@@ -534,7 +535,6 @@
             return await putRes.json();
         }
 
-        // Tarik daftar artikel & kategori terbaru dari POSTING/articles.json di GitHub sebelum publish agar tidak menimpa data lama
         async function fetchRemotePostingManifest(cfg) {
             try {
                 const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/POSTING/articles.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
@@ -563,11 +563,14 @@
             try {
                 const savedCats = window.localStorage.getItem(STORAGE_KEY_CATEGORIES);
                 const savedArts = window.localStorage.getItem(STORAGE_KEY_ARTICLES);
+                const savedDel = window.localStorage.getItem(STORAGE_KEY_DELETED_IDS);
                 categories = savedCats ? JSON.parse(savedCats) : [];
                 articles = savedArts ? JSON.parse(savedArts) : [];
+                deletedIds = savedDel ? JSON.parse(savedDel) : [];
             } catch (e) {
                 categories = [];
                 articles = [];
+                deletedIds = [];
             }
         }
 
@@ -589,6 +592,15 @@
             articles.forEach(art => {
                 if (typeof art.id === 'string' && art.id.startsWith('ARTIKEL')) {
                     const numPart = parseInt(art.id.replace(/[^0-9]/g, ''), 10);
+                    if (!isNaN(numPart) && numPart > lastNumber) {
+                        lastNumber = numPart;
+                    }
+                }
+            });
+
+            deletedIds.forEach(delId => {
+                if (typeof delId === 'string' && delId.startsWith('ARTIKEL')) {
+                    const numPart = parseInt(delId.replace(/[^0-9]/g, ''), 10);
                     if (!isNaN(numPart) && numPart > lastNumber) {
                         lastNumber = numPart;
                     }
@@ -985,8 +997,12 @@
                     }
                     if (Array.isArray(remoteManifest.articles)) {
                         const mergedMap = new Map();
-                        remoteManifest.articles.forEach(a => mergedMap.set(a.id, a));
-                        articles.forEach(a => mergedMap.set(a.id, a));
+                        remoteManifest.articles.forEach(a => {
+                            if (!deletedIds.includes(a.id)) mergedMap.set(a.id, a);
+                        });
+                        articles.forEach(a => {
+                            if (!deletedIds.includes(a.id)) mergedMap.set(a.id, a);
+                        });
                         articles = Array.from(mergedMap.values());
                     }
                 }
