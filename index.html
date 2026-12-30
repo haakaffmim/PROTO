@@ -67,7 +67,7 @@
                 <span class="font-bold text-lg text-slate-900 tracking-tight">Cari Artikel</span>
             </button>
 
-            <!-- Tombol Menuju Halaman Add Artikel (add_artikel.html) -->
+            <!-- Tombol Menuju Halaman Add Artikel -->
             <a href="add_artikel.html" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                 <span>Add Article</span>
@@ -128,10 +128,15 @@
         <!-- TAMPILAN 2: DETAIL ARTIKEL                 -->
         <!-- ========================================== -->
         <section id="view-detail" class="space-y-6 hidden">
-            <div>
+            <div class="flex items-center justify-between gap-3">
                 <button type="button" onclick="showListView()" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
                     <span>Kembali ke Daftar Artikel</span>
+                </button>
+
+                <button type="button" id="btn-detail-delete" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    <span>Hapus Artikel</span>
                 </button>
             </div>
 
@@ -141,184 +146,317 @@
     </main>
 
     <!-- ========================================== -->
+    <!-- MODAL KONFIRMASI HAPUS ARTIKEL             -->
+    <!-- ========================================== -->
+    <div id="delete-article-modal" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-rose-50 text-rose-600 p-2 rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Hapus Artikel</h3>
+                </div>
+                <button type="button" onclick="closeDeleteArticleModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Apakah Anda yakin ingin menghapus artikel <strong id="delete-article-target-title" class="text-slate-900"></strong> (<span id="delete-article-target-id" class="font-mono text-xs"></span>)? File di folder <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">/POSTING/</code> dan repositori GitHub juga akan dihapus.
+                </p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeDeleteArticleModal()" id="btn-cancel-delete-article" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" onclick="confirmDeleteArticle()" id="btn-confirm-delete-article" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">
+                        <span>Ya, Hapus Artikel</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- SCRIPT LOGIKA DAFTAR ARTIKEL (INDEX.HTML)  -->
     <!-- ========================================== -->
     <script>
         const STORAGE_KEY_ARTICLES = 'cari_artikel_data_v1';
         const STORAGE_KEY_CATEGORIES = 'cari_artikel_categories_v1';
+        const STORAGE_KEY_GITHUB = 'cari_artikel_github_cfg_v1';
+        const STORAGE_KEY_DELETED_IDS = 'cari_artikel_deleted_ids_v1';
 
         let categories = [];
         let articles = [];
+        let deletedIds = [];
         let selectedFilterCategory = 'ALL';
         let searchQuery = '';
-
-        function showListView() {
-            const viewDetail = document.getElementById('view-detail');
-            const viewList = document.getElementById('view-list');
-            if (viewDetail) viewDetail.classList.add('hidden');
-            if (viewList) viewList.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        let pendingDeleteArticleId = null;
 
         function loadSavedData() {
             try {
-                const savedCats = localStorage.getItem(STORAGE_KEY_CATEGORIES);
-                const savedArts = localStorage.getItem(STORAGE_KEY_ARTICLES);
+                const savedCats = window.localStorage.getItem(STORAGE_KEY_CATEGORIES);
+                const savedArts = window.localStorage.getItem(STORAGE_KEY_ARTICLES);
+                const savedDel = window.localStorage.getItem(STORAGE_KEY_DELETED_IDS);
                 categories = savedCats ? JSON.parse(savedCats) : [];
                 articles = savedArts ? JSON.parse(savedArts) : [];
+                deletedIds = savedDel ? JSON.parse(savedDel) : [];
             } catch (e) {
-                console.error('Gagal memuat data:', e);
                 categories = [];
                 articles = [];
+                deletedIds = [];
             }
         }
 
-        // Otomatis membaca dan menyinkronkan seluruh file artikel dari folder /POSTING/
         async function syncFromPostingFolder() {
-            let loadedFromManifest = false;
-
-            // 1. Cek POSTING/articles.json di server / GitHub Pages (dengan cache-busting)
             try {
-                const res = await fetch('POSTING/articles.json?t=' + Date.now(), { cache: 'no-store' });
-                if (res.ok) {
-                    const remoteData = await res.json();
-                    if (remoteData && Array.isArray(remoteData.articles)) {
-                        articles = remoteData.articles;
-                        if (Array.isArray(remoteData.categories)) {
-                            remoteData.categories.forEach(cat => {
-                                if (!categories.includes(cat)) categories.push(cat);
-                            });
-                        }
-                        loadedFromManifest = true;
-                    }
+                const res = await fetch(`POSTING/articles.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && Array.isArray(data.articles)) {
+                    const mergedMap = new Map();
+                    data.articles.forEach(a => {
+                        if (!deletedIds.includes(a.id)) mergedMap.set(a.id, a);
+                    });
+                    articles.forEach(a => {
+                        if (!deletedIds.includes(a.id)) mergedMap.set(a.id, a);
+                    });
+                    articles = Array.from(mergedMap.values());
+                    window.localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
                 }
+                if (data && Array.isArray(data.categories)) {
+                    const catSet = new Set([...categories, ...data.categories]);
+                    categories = Array.from(catSet);
+                    window.localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+                }
+                renderCategoryFilterBar();
+                renderArticlesList();
             } catch (e) {
-                // Lanjut ke pemindaian file HTML langsung di /POSTING/
+                // Abaikan jika POSTING/articles.json belum ada atau dijalankan via file://
             }
-
-            // 1b. Jika GitHub Pages masih delay CDN, cek langsung via GitHub API bila konfigurasi tersedia
-            if (!loadedFromManifest) {
-                try {
-                    const rawCfg = localStorage.getItem('cari_artikel_github_cfg_v1');
-                    const ghCfg = rawCfg ? JSON.parse(rawCfg) : null;
-                    if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
-                        const apiRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/POSTING/articles.json?ref=${encodeURIComponent(ghCfg.branch || 'main')}`, {
-                            headers: {
-                                'Authorization': `Bearer ${ghCfg.token}`,
-                                'Accept': 'application/vnd.github+json'
-                            }
-                        });
-                        if (apiRes.ok) {
-                            const meta = await apiRes.json();
-                            const binStr = atob(meta.content.replace(/\n/g, ''));
-                            const bytes = new Uint8Array(binStr.length);
-                            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-                            const remoteData = JSON.parse(new TextDecoder().decode(bytes));
-                            if (remoteData && Array.isArray(remoteData.articles)) {
-                                articles = remoteData.articles;
-                                loadedFromManifest = true;
-                            }
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            // 2. Pindai langsung file POSTING/ARTIKEL_001.html, ARTIKEL_002.html, dst. secara berurutan
-            if (!loadedFromManifest) {
-                const scannedArticles = [];
-                let consecutiveMisses = 0;
-
-                for (let i = 1; i <= 200; i++) {
-                    const numStr = String(i).padStart(3, '0');
-                    const fileName = `ARTIKEL_${numStr}.html`;
-                    const relPath = `POSTING/${fileName}`;
-
-                    try {
-                        const res = await fetch(`${relPath}?t=${Date.now()}`, { cache: 'no-store' });
-                        if (!res.ok) {
-                            consecutiveMisses++;
-                            if (consecutiveMisses >= 3) break;
-                            continue;
-                        }
-                        consecutiveMisses = 0;
-                        const htmlText = await res.text();
-                        const parsed = parseStandalonePostingHtml(htmlText, `ARTIKEL${numStr}`, fileName);
-                        if (parsed) {
-                            scannedArticles.unshift(parsed);
-                            if (parsed.category && !categories.includes(parsed.category)) {
-                                categories.push(parsed.category);
-                            }
-                        }
-                    } catch (err) {
-                        break;
-                    }
-                }
-
-                if (scannedArticles.length > 0) {
-                    articles = scannedArticles;
-                }
-            }
-
-            // Pastikan semua kategori dari artikel yang ditemukan masuk ke filter bar
-            articles.forEach(art => {
-                if (art.category && !categories.includes(art.category)) {
-                    categories.push(art.category);
-                }
-            });
-
-            try {
-                localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
-                localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
-            } catch (e) {}
-
-            renderCategoryFilterBar();
-            renderArticlesList();
         }
 
-        // Mengekstrak data judul, kategori, tanggal, dan isi konten dari file /POSTING/ARTIKEL_XXX.html
-        function parseStandalonePostingHtml(htmlText, fallbackId, fileName) {
+        function getGithubConfig() {
             try {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(htmlText, 'text/html');
-                const titleEl = doc.querySelector('h1');
-                const contentEl = doc.querySelector('.article-rendered-content');
-                const badges = doc.querySelectorAll('article span');
-
-                let id = fallbackId;
-                let category = 'Umum';
-                let createdAt = '';
-
-                if (badges.length >= 1) {
-                    id = badges[0].textContent.replace(/^ID:\s*/i, '').trim() || fallbackId;
-                }
-                if (badges.length >= 2) {
-                    category = badges[1].textContent.trim() || 'Umum';
-                }
-                if (badges.length >= 4) {
-                    createdAt = badges[3].textContent.trim();
-                }
-
-                const title = titleEl ? titleEl.textContent.trim() : id;
-                const htmlContent = contentEl ? contentEl.innerHTML.trim() : '';
-                const plainText = contentEl ? contentEl.textContent.trim() : '';
-                const firstImg = contentEl ? contentEl.querySelector('img') : null;
-                const hasVideo = contentEl ? contentEl.querySelector('video, iframe') !== null : false;
-
-                return {
-                    id,
-                    fileName,
-                    filePath: `/POSTING/${fileName}`,
-                    title,
-                    category,
-                    htmlContent,
-                    plainText,
-                    firstImageSrc: firstImg ? firstImg.getAttribute('src') : null,
-                    hasVideo,
-                    createdAt
-                };
+                const raw = window.localStorage.getItem(STORAGE_KEY_GITHUB);
+                return raw ? JSON.parse(raw) : null;
             } catch (e) {
                 return null;
             }
+        }
+
+        function encodeBase64Unicode(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binString = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binString += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binString);
+        }
+
+        async function deleteFileFromGithub(cfg, repoFilePath, commitMessage) {
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${repoFilePath}`;
+            const headers = {
+                'Authorization': `Bearer ${cfg.token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, {
+                headers,
+                cache: 'no-store'
+            });
+            if (checkRes.status === 404) return true;
+            if (!checkRes.ok) {
+                const errData = await checkRes.json().catch(() => ({}));
+                throw new Error(errData.message || `HTTP ${checkRes.status}`);
+            }
+            const existingData = await checkRes.json();
+
+            const delRes = await fetch(apiUrl, {
+                method: 'DELETE',
+                headers,
+                body: JSON.stringify({
+                    message: commitMessage,
+                    sha: existingData.sha,
+                    branch: cfg.branch
+                })
+            });
+
+            if (!delRes.ok) {
+                const errData = await delRes.json().catch(() => ({}));
+                throw new Error(errData.message || `HTTP ${delRes.status}`);
+            }
+            return true;
+        }
+
+        async function updateGithubManifest(cfg, retryCount = 0) {
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/POSTING/articles.json`;
+            const headers = {
+                'Authorization': `Bearer ${cfg.token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            let existingSha = null;
+            const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, {
+                headers,
+                cache: 'no-store'
+            });
+            if (checkRes.ok) {
+                const existingData = await checkRes.json();
+                existingSha = existingData.sha;
+            }
+
+            const manifestJson = JSON.stringify({
+                updatedAt: new Date().toISOString(),
+                categories: categories,
+                articles: articles
+            }, null, 2);
+
+            const payload = {
+                message: 'Update POSTING/articles.json setelah hapus artikel',
+                content: encodeBase64Unicode(manifestJson),
+                branch: cfg.branch
+            };
+            if (existingSha) payload.sha = existingSha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(payload)
+            });
+
+            if (putRes.status === 409 && retryCount < 2) {
+                return await updateGithubManifest(cfg, retryCount + 1);
+            }
+            if (!putRes.ok) {
+                const errData = await putRes.json().catch(() => ({}));
+                throw new Error(errData.message || `HTTP ${putRes.status}`);
+            }
+            return true;
+        }
+
+        function openDeleteArticleModal(articleId) {
+            const article = articles.find(a => a.id === articleId);
+            if (!article) return;
+
+            pendingDeleteArticleId = articleId;
+            document.getElementById('delete-article-target-title').textContent = article.title;
+            document.getElementById('delete-article-target-id').textContent = article.id;
+
+            const modal = document.getElementById('delete-article-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteArticleModal() {
+            pendingDeleteArticleId = null;
+            const modal = document.getElementById('delete-article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmDeleteArticle() {
+            if (!pendingDeleteArticleId) return;
+            const targetArticle = articles.find(a => a.id === pendingDeleteArticleId);
+            if (!targetArticle) {
+                closeDeleteArticleModal();
+                return;
+            }
+
+            const confirmBtn = document.getElementById('btn-confirm-delete-article');
+            const cancelBtn = document.getElementById('btn-cancel-delete-article');
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<span>Menghapus...</span>';
+            }
+            if (cancelBtn) cancelBtn.disabled = true;
+
+            const fileName = targetArticle.fileName || ('ARTIKEL_' + targetArticle.id.replace(/[^0-9]/g, '') + '.html');
+            const ghCfg = getGithubConfig();
+
+            articles = articles.filter(a => a.id !== targetArticle.id);
+            if (!deletedIds.includes(targetArticle.id)) {
+                deletedIds.push(targetArticle.id);
+            }
+
+            try {
+                window.localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
+                window.localStorage.setItem(STORAGE_KEY_DELETED_IDS, JSON.stringify(deletedIds));
+            } catch (e) {}
+
+            if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+                try {
+                    await deleteFileFromGithub(
+                        ghCfg,
+                        'POSTING/' + fileName,
+                        'Delete ' + targetArticle.id + ': ' + targetArticle.title
+                    );
+                    await updateGithubManifest(ghCfg);
+                    showToast('Artikel ' + targetArticle.id + ' berhasil dihapus dari aplikasi & GitHub!', 'success');
+                } catch (err) {
+                    showToast('Artikel dihapus lokal, namun gagal hapus di GitHub: ' + err.message, 'error');
+                }
+            } else {
+                showToast('Artikel ' + targetArticle.id + ' berhasil dihapus.', 'success');
+            }
+
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<span>Ya, Hapus Artikel</span>';
+            }
+            if (cancelBtn) cancelBtn.disabled = false;
+
+            closeDeleteArticleModal();
+            showListView();
+            renderArticlesList();
+        }
+
+        function showListView() {
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-list').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showDetailView(articleId) {
+            const article = articles.find(a => a.id === articleId);
+            const container = document.getElementById('article-detail-content');
+            const detailDeleteBtn = document.getElementById('btn-detail-delete');
+            if (!article || !container) return;
+
+            if (detailDeleteBtn) {
+                detailDeleteBtn.onclick = () => openDeleteArticleModal(article.id);
+            }
+
+            const filePath = article.filePath || ('/POSTING/ARTIKEL_' + article.id.replace(/[^0-9]/g, '') + '.html');
+            container.innerHTML = `
+                <div class="space-y-4 border-b border-slate-100 pb-6">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                            ID: ${escapeHtml(String(article.id))}
+                        </span>
+                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
+                            ${escapeHtml(article.category)}
+                        </span>
+                        <span class="text-xs font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
+                            ${escapeHtml(filePath)}
+                        </span>
+                        <span class="text-xs text-slate-400">&bull;</span>
+                        <span class="text-xs text-slate-500">${escapeHtml(article.createdAt)}</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                        ${escapeHtml(article.title)}
+                    </h1>
+                </div>
+                <div class="article-rendered-content text-slate-700 leading-relaxed text-base pt-2 space-y-3">
+                    ${article.htmlContent}
+                </div>
+            `;
+
+            document.getElementById('view-list').classList.add('hidden');
+            document.getElementById('view-detail').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function renderCategoryFilterBar() {
@@ -390,21 +528,17 @@
                 card.onclick = () => showDetailView(article.id);
 
                 const mediaThumbnail = article.firstImageSrc
-                    ? `
-                        <div class="h-48 w-full bg-slate-100 overflow-hidden relative">
-                            <img src="${article.firstImageSrc}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x300/e2e8f0/475569?text=Gambar+Artikel';">
-                        </div>
-                    `
+                    ? `<div class="h-48 w-full bg-slate-100 overflow-hidden relative"><img src="${article.firstImageSrc}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null;this.src='https://placehold.co/600x300/e2e8f0/475569?text=Gambar+Artikel';"></div>`
                     : '';
 
                 const snippet = article.plainText || 'Artikel multimedia';
-                const articlePath = article.filePath || ('/POSTING/' + (article.fileName || (article.id + '.html')));
+                const filePath = article.filePath || ('/POSTING/ARTIKEL_' + article.id.replace(/[^0-9]/g, '') + '.html');
 
                 card.innerHTML = `
                     <div>
                         ${mediaThumbnail}
                         <div class="p-6 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                         ${escapeHtml(String(article.id))}
@@ -413,9 +547,12 @@
                                         ${escapeHtml(article.category)}
                                     </span>
                                 </div>
-                                <div class="flex items-center gap-1.5 text-slate-400">
+                                <div class="flex items-center gap-1 text-slate-400 shrink-0">
                                     ${article.firstImageSrc ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>' : ''}
                                     ${article.hasVideo ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>' : ''}
+                                    <button type="button" onclick="event.stopPropagation(); openDeleteArticleModal('${escapeHtml(String(article.id))}');" title="Hapus Artikel (${escapeHtml(String(article.id))})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                                    </button>
                                 </div>
                             </div>
                             <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2">
@@ -427,7 +564,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <a href="POSTING/${escapeHtml(article.fileName || (article.id + '.html'))}" target="_blank" onclick="event.stopPropagation()" class="font-mono text-[11px] text-slate-500 hover:text-indigo-600 hover:underline truncate max-w-[175px]" title="Buka file ${escapeHtml(articlePath)}">${escapeHtml(articlePath)}</a>
+                        <span class="font-mono text-[11px] text-slate-400">${escapeHtml(filePath)}</span>
                         <span class="font-medium text-indigo-600 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
                             Baca <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                         </span>
@@ -436,42 +573,6 @@
 
                 grid.appendChild(card);
             });
-        }
-
-        function showDetailView(articleId) {
-            const article = articles.find(a => a.id === articleId);
-            const container = document.getElementById('article-detail-content');
-            if (!article || !container) return;
-
-            const articlePath = article.filePath || ('/POSTING/' + (article.fileName || (article.id + '.html')));
-
-            container.innerHTML = `
-                <div class="space-y-4 border-b border-slate-100 pb-6">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <span class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                            ID: ${escapeHtml(String(article.id))}
-                        </span>
-                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
-                            ${escapeHtml(article.category)}
-                        </span>
-                        <a href="POSTING/${escapeHtml(article.fileName || (article.id + '.html'))}" target="_blank" class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">
-                            ${escapeHtml(articlePath)} ↗
-                        </a>
-                        <span class="text-xs text-slate-400">•</span>
-                        <span class="text-xs text-slate-500">${escapeHtml(article.createdAt || '')}</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
-                        ${escapeHtml(article.title)}
-                    </h1>
-                </div>
-                <div class="article-rendered-content text-slate-700 leading-relaxed text-base pt-2 space-y-3">
-                    ${article.htmlContent}
-                </div>
-            `;
-
-            document.getElementById('view-list').classList.add('hidden');
-            document.getElementById('view-detail').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function escapeHtml(str) {
@@ -483,24 +584,30 @@
                 .replace(/'/g, '&#039;');
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        function showToast(message, type = 'success') {
+            const existing = document.getElementById('app-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'app-toast';
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = 'fixed bottom-5 right-5 z-50 ' + bgClass + ' text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-all';
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                if (toast && toast.parentNode) toast.remove();
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
             try {
                 loadSavedData();
                 renderCategoryFilterBar();
                 renderArticlesList();
-                syncFromPostingFolder();
+                await syncFromPostingFolder();
             } catch (err) {
                 console.error('Initialization error:', err);
-            }
-        });
-
-        window.addEventListener('storage', () => {
-            try {
-                loadSavedData();
-                renderCategoryFilterBar();
-                renderArticlesList();
-            } catch (err) {
-                console.error('Storage sync error:', err);
             }
         });
     </script>
