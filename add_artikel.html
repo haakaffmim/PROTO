@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Article</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #article-rich-editor:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+            display: block;
+        }
+        #article-rich-editor ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        #article-rich-editor ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        #article-rich-editor h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0.75rem 0 0.35rem;
+            color: #0f172a;
+        }
+        #article-rich-editor img {
+            max-width: 100%;
+            border-radius: 0.75rem;
+            margin: 0.75rem 0;
+            border: 1px solid #e2e8f0;
+        }
+        #article-rich-editor video,
+        #article-rich-editor iframe {
+            max-width: 100%;
+            border-radius: 0.75rem;
+            margin: 0.75rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ========================================== -->
+    <!-- HEADER / NAVBAR UTAMA                      -->
+    <!-- ========================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm group-hover:bg-indigo-700 transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+                </div>
+                <span class="font-bold text-lg text-slate-900 tracking-tight">Cari Artikel</span>
+            </a>
+
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-slate-200/70 px-4 py-2 rounded-xl transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>Daftar Artikel</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- KONTEN UTAMA FORM ADD ARTICLE              -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <!-- Tombol Kembali ke index.html -->
+        <div>
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                <span>Kembali ke Daftar Artikel</span>
+            </a>
+        </div>
+
+        <!-- Kartu Form Utama -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-slate-100">
+                <h1 class="text-2xl font-bold text-slate-900">Add Article</h1>
+                <p class="text-sm text-slate-500 mt-1">Lengkapi judul, pilih atau buat kategori baru, dan susun konten artikel Anda.</p>
+            </div>
+
+            <form id="add-article-form" onsubmit="handlePublishArticle(event)" class="p-6 sm:p-8 space-y-7">
+                
+                <!-- 1. JUDUL ARTIKEL -->
+                <div class="space-y-2">
+                    <label for="article-title" class="block text-sm font-semibold text-slate-800">
+                        1. Judul Artikel <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="article-title" placeholder="Masukkan judul artikel yang menarik..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-900 text-sm sm:text-base transition-all" required>
+                </div>
+
+                <!-- 2. CATEGORY (AWALNYA KOSONG + ADD CATEGORY + HAPUS CATEGORY) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="article-category" class="block text-sm font-semibold text-slate-800">
+                            2. Category <span class="text-rose-500">*</span>
+                        </label>
+                        <span id="category-empty-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                            Kategori Kosong
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <select id="article-category" onchange="updateDeleteCategoryBtn()" class="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 text-sm sm:text-base transition-all" required>
+                                <option value="">-- Belum ada kategori (Silakan Add Category) --</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openCategoryModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm px-4 py-3 rounded-xl shadow-sm transition-all shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                                <span>Add Category</span>
+                            </button>
+
+                            <button type="button" id="btn-delete-category" onclick="handleDeleteSelectedCategory()" title="Hapus kategori yang sedang dipilih" class="hidden items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-medium text-sm px-3.5 py-3 rounded-xl transition-all shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                <span>Hapus</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Kategori awalnya kosong. Klik tombol <strong>Add Category</strong> untuk menambah, atau pilih kategori lalu klik <strong>Hapus</strong> untuk menghapusnya.
+                    </p>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <!-- 3. FORM KONTEN ARTIKEL TERPADU (TEKS, GAMBAR, VIDEO DALAM 1 BLOK) -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-800">
+                            3. Isi Konten Artikel <span class="text-rose-500">*</span>
+                        </label>
+                        <p class="text-xs text-slate-500">Tulis teks, atur format baris &amp; warna, serta sisipkan gambar atau video langsung di dalam satu blok editor di bawah ini.</p>
+                    </div>
+
+                    <div class="border border-slate-300 rounded-2xl overflow-hidden bg-white shadow-sm focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-200 transition-all">
+                        <!-- Toolbar Formatting & Sisip Media -->
+                        <div class="bg-slate-50 border-b border-slate-200 p-2 flex flex-wrap items-center gap-1">
+                            <button type="button" onclick="execEditorCmd('bold')" title="Tebal (Bold)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('italic')" title="Miring (Italic)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('underline')" title="Garis Bawah (Underline)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('strikeThrough')" title="Coret (Strikethrough)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/></svg>
+                            </button>
+
+                            <div class="w-px h-5 bg-slate-300 mx-1"></div>
+
+                            <button type="button" onclick="formatHeading()" title="Subjudul (Heading)" class="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                H2
+                            </button>
+                            <button type="button" onclick="execEditorCmd('formatBlock', 'P')" title="Paragraf Normal" class="px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                Normal
+                            </button>
+
+                            <div class="w-px h-5 bg-slate-300 mx-1"></div>
+
+                            <label title="Warna Teks" class="p-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 cursor-pointer flex items-center gap-1 transition-colors">
+                                <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                                <input type="color" id="editor-text-color" value="#1e293b" onchange="execEditorCmd('foreColor', this.value)" class="w-5 h-5 border-0 bg-transparent p-0 cursor-pointer">
+                            </label>
+
+                            <div class="w-px h-5 bg-slate-300 mx-1"></div>
+
+                            <button type="button" onclick="execEditorCmd('justifyLeft')" title="Rata Kiri" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('justifyCenter')" title="Rata Tengah" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 12H7"/><path d="M19 18H5"/><path d="M21 6H3"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('justifyRight')" title="Rata Kanan" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12H9"/><path d="M21 18H7"/><path d="M21 6H3"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('justifyFull')" title="Rata Kiri-Kanan (Justify)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M3 18h18"/><path d="M3 6h18"/></svg>
+                            </button>
+
+                            <div class="w-px h-5 bg-slate-300 mx-1"></div>
+
+                            <button type="button" onclick="execEditorCmd('insertUnorderedList')" title="Daftar Poin (Bullet List)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('insertOrderedList')" title="Daftar Angka (Numbered List)" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+                            </button>
+                            <button type="button" onclick="execEditorCmd('removeFormat')" title="Bersihkan Format Teks" class="p-2 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                            </button>
+
+                            <div class="w-px h-5 bg-slate-300 mx-1"></div>
+
+                            <button type="button" onclick="openMediaModal('image')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-medium transition-colors">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                <span>Sisipkan Gambar</span>
+                            </button>
+                            <button type="button" onclick="openMediaModal('video')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition-colors">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+                                <span>Sisipkan Video</span>
+                            </button>
+                        </div>
+
+                        <!-- Area Penulisan Konten Terpadu -->
+                        <div id="article-rich-editor" contenteditable="true" data-placeholder="Mulai ketik isi artikel di sini... Anda dapat mengatur bold, italic, warna teks, merapikan baris, serta menyisipkan gambar atau video di posisi kursor mana pun." class="min-h-[320px] max-h-[600px] overflow-y-auto p-5 text-slate-800 text-sm sm:text-base leading-relaxed outline-none"></div>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit / Batal -->
+                <div class="pt-4 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-slate-100">
+                    <a href="index.html" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition-colors">
+                        Batal
+                    </a>
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-8 py-3 rounded-xl shadow-sm transition-all text-sm">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+                        <span>Publikasikan Artikel</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL TAMBAH KATEGORI                      -->
+    <!-- ========================================== -->
+    <div id="category-modal" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-indigo-50 text-indigo-600 p-2 rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900">Add New Category</h3>
+                </div>
+                <button type="button" onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="handleAddCategory(event)" class="p-5 space-y-4">
+                <div class="space-y-2">
+                    <label for="new-category-name" class="block text-sm font-medium text-slate-700">Nama Kategori</label>
+                    <input type="text" id="new-category-name" placeholder="Contoh: Tutorial, Teknologi, Informasi..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-900 text-sm" required>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCategoryModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors">
+                        Simpan Kategori
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL SISIPKAN GAMBAR / VIDEO KE EDITOR    -->
+    <!-- ========================================== -->
+    <div id="media-modal" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div id="media-modal-icon-box" class="bg-emerald-50 text-emerald-600 p-2 rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    </div>
+                    <h3 id="media-modal-title" class="font-bold text-slate-900">Sisipkan Gambar</h3>
+                </div>
+                <button type="button" onclick="closeMediaModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="handleInsertMedia(event)" class="p-5 space-y-4">
+                <div class="space-y-2">
+                    <label id="media-url-label" class="block text-sm font-medium text-slate-700">URL Gambar</label>
+                    <input type="url" id="media-url-input" placeholder="https://contoh.com/gambar.jpg" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-900 text-sm">
+                </div>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="shrink mx-3 text-xs text-slate-400 font-medium">ATAU UNGGAH FILE LOKAL</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <div>
+                    <input type="file" id="media-file-input" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer" accept="image/*">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="media-caption-input" class="block text-xs font-medium text-slate-600">Keterangan / Caption (Opsional)</label>
+                    <input type="text" id="media-caption-input" placeholder="Tambahkan keterangan singkat..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-900 text-sm">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeMediaModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors">
+                        Sisipkan ke Konten
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT LOGIKA ADD ARTIKEL                  -->
+    <!-- ========================================== -->
+    <script>
+        const STORAGE_KEY_ARTICLES = 'cari_artikel_data_v1';
+        const STORAGE_KEY_CATEGORIES = 'cari_artikel_categories_v1';
+        const STORAGE_KEY_COUNTER = 'cari_artikel_counter_v1';
+
+        let categories = [];
+        let articles = [];
+        let currentMediaType = 'image';
+        let savedEditorRange = null;
+
+        function loadSavedData() {
+            try {
+                const savedCats = window.localStorage.getItem(STORAGE_KEY_CATEGORIES);
+                const savedArts = window.localStorage.getItem(STORAGE_KEY_ARTICLES);
+                categories = savedCats ? JSON.parse(savedCats) : [];
+                articles = savedArts ? JSON.parse(savedArts) : [];
+            } catch (e) {
+                console.warn('localStorage tidak tersedia, menggunakan memori sementara:', e);
+                categories = categories || [];
+                articles = articles || [];
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                window.localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+                window.localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        function generateNextArticleId() {
+            let lastNumber = 0;
+            try {
+                lastNumber = parseInt(window.localStorage.getItem(STORAGE_KEY_COUNTER) || '0', 10);
+            } catch (e) {
+                lastNumber = 0;
+            }
+
+            articles.forEach(art => {
+                if (typeof art.id === 'string' && art.id.startsWith('ARTIKEL')) {
+                    const numPart = parseInt(art.id.replace(/[^0-9]/g, ''), 10);
+                    if (!isNaN(numPart) && numPart > lastNumber) {
+                        lastNumber = numPart;
+                    }
+                }
+            });
+
+            const nextNumber = lastNumber + 1;
+            try {
+                window.localStorage.setItem(STORAGE_KEY_COUNTER, String(nextNumber));
+            } catch (e) {}
+            const formattedNum = String(nextNumber).padStart(3, '0');
+            return {
+                id: 'ARTIKEL' + formattedNum,
+                fileName: 'ARTIKEL_' + formattedNum + '.html',
+                filePath: '/POSTING/ARTIKEL_' + formattedNum + '.html'
+            };
+        }
+
+        // Membangun file HTML mandiri ARTIKEL_XXX.html tanpa tag script literal agar aman di Live Server VS Code
+        function buildStandaloneArticleHtml(article) {
+            const closeScript = String.fromCharCode(60, 47) + 'script' + String.fromCharCode(62);
+            const openScript = String.fromCharCode(60) + 'script src="https://cdn.tailwindcss.com"' + String.fromCharCode(62);
+            const parts = [
+                '<!DOCTYPE html>',
+                '<html lang="id">',
+                '<head>',
+                '    <meta charset="UTF-8">',
+                '    <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+                '    <title>' + escapeHtml(article.title) + ' (' + escapeHtml(article.id) + ')</title>',
+                '    ' + openScript + closeScript,
+                '    <link rel="preconnect" href="https://fonts.googleapis.com">',
+                '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+                '    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">',
+                '    <style>',
+                '        body { font-family: "Inter", sans-serif; }',
+                '        .article-rendered-content ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }',
+                '        .article-rendered-content ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }',
+                '        .article-rendered-content h2 { font-size: 1.35rem; font-weight: 700; margin: 0.75rem 0 0.35rem; color: #0f172a; }',
+                '        .article-rendered-content img { max-width: 100%; border-radius: 0.75rem; margin: 0.75rem 0; border: 1px solid #e2e8f0; }',
+                '        .article-rendered-content video, .article-rendered-content iframe { max-width: 100%; border-radius: 0.75rem; margin: 0.75rem 0; }',
+                '    </style>',
+                '</head>',
+                '<body class="bg-slate-50 text-slate-800 antialiased min-h-screen py-10 px-4">',
+                '    <main class="max-w-4xl mx-auto">',
+                '        <article class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-10 space-y-6">',
+                '            <div class="space-y-4 border-b border-slate-100 pb-6">',
+                '                <div class="flex flex-wrap items-center gap-3">',
+                '                    <span class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">ID: ' + escapeHtml(article.id) + '</span>',
+                '                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">' + escapeHtml(article.category) + '</span>',
+                '                    <span class="text-xs text-slate-400">•</span>',
+                '                    <span class="text-xs text-slate-500">' + escapeHtml(article.createdAt) + '</span>',
+                '                </div>',
+                '                <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">' + escapeHtml(article.title) + '</h1>',
+                '            </div>',
+                '            <div class="article-rendered-content text-slate-700 leading-relaxed text-base pt-2 space-y-3">' + article.htmlContent + '</div>',
+                '        </article>',
+                '    </main>',
+                '</body>',
+                '</html>'
+            ];
+            return parts.join('\n');
+        }
+
+        async function createSeparateArticleHtmlFile(article) {
+            const standaloneHtml = buildStandaloneArticleHtml(article);
+
+            // Gunakan showDirectoryPicker untuk membuat & menyimpan langsung ke sub-folder /POSTING/ jika didukung browser
+            if (typeof window.showDirectoryPicker === 'function') {
+                try {
+                    const rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    const postingDirHandle = await rootDirHandle.getDirectoryHandle('POSTING', { create: true });
+                    const fileHandle = await postingDirHandle.getFileHandle(article.fileName, { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(standaloneHtml);
+                    await writable.close();
+                    return true;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return false;
+                }
+            }
+
+            // Fallback ke showSaveFilePicker jika showDirectoryPicker tidak tersedia
+            if (typeof window.showSaveFilePicker === 'function') {
+                try {
+                    const fileHandle = await window.showSaveFilePicker({
+                        suggestedName: article.fileName,
+                        types: [{
+                            description: 'HTML Document',
+                            accept: { 'text/html': ['.html'] }
+                        }]
+                    });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(standaloneHtml);
+                    await writable.close();
+                    return true;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return false;
+                }
+            }
+
+            // Fallback standar browser
+            const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = article.fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return true;
+        }
+
+        // Rich Text Editor Commands
+        function execEditorCmd(command, value = null) {
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(command, false, value);
+        }
+
+        function formatHeading() {
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand('formatBlock', false, 'H2');
+        }
+
+        function saveSelection() {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                const editor = document.getElementById('article-rich-editor');
+                if (editor && editor.contains(range.commonAncestorContainer)) {
+                    savedEditorRange = range.cloneRange();
+                }
+            }
+        }
+
+        function restoreSelection() {
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+            editor.focus();
+            if (savedEditorRange) {
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(savedEditorRange);
+            }
+        }
+
+        function openMediaModal(type) {
+            currentMediaType = type;
+            saveSelection();
+
+            const modal = document.getElementById('media-modal');
+            const title = document.getElementById('media-modal-title');
+            const label = document.getElementById('media-url-label');
+            const urlInput = document.getElementById('media-url-input');
+            const fileInput = document.getElementById('media-file-input');
+            const captionInput = document.getElementById('media-caption-input');
+            const iconBox = document.getElementById('media-modal-icon-box');
+
+            if (urlInput) urlInput.value = '';
+            if (fileInput) fileInput.value = '';
+            if (captionInput) captionInput.value = '';
+
+            if (type === 'image') {
+                title.textContent = 'Sisipkan Gambar';
+                label.textContent = 'URL Gambar';
+                urlInput.placeholder = 'https://contoh.com/gambar.jpg';
+                fileInput.accept = 'image/*';
+                iconBox.className = 'bg-emerald-50 text-emerald-600 p-2 rounded-xl';
+                iconBox.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+            } else {
+                title.textContent = 'Sisipkan Video';
+                label.textContent = 'URL Video (YouTube / MP4)';
+                urlInput.placeholder = 'https://www.youtube.com/watch?v=... atau https://contoh.com/video.mp4';
+                fileInput.accept = 'video/*';
+                iconBox.className = 'bg-rose-50 text-rose-600 p-2 rounded-xl';
+                iconBox.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMediaModal() {
+            const modal = document.getElementById('media-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function extractYouTubeEmbedUrl(url) {
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return match && match[1] ? `https://www.youtube.com/embed/${match[1]}` : null;
+        }
+
+        function handleInsertMedia(event) {
+            event.preventDefault();
+            const urlVal = document.getElementById('media-url-input').value.trim();
+            const fileInput = document.getElementById('media-file-input');
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            const caption = document.getElementById('media-caption-input').value.trim();
+
+            if (!urlVal && !file) {
+                showToast('Masukkan URL atau pilih file terlebih dahulu.', 'error');
+                return;
+            }
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    insertMediaHtmlToEditor(e.target.result, caption, true);
+                    closeMediaModal();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                insertMediaHtmlToEditor(urlVal, caption, false);
+                closeMediaModal();
+            }
+        }
+
+        function insertMediaHtmlToEditor(src, caption, isLocalFile) {
+            restoreSelection();
+            const editor = document.getElementById('article-rich-editor');
+            if (!editor) return;
+
+            const captionHtml = caption
+                ? `<p style="text-align:center;font-size:0.8rem;color:#64748b;margin-top:0.25rem;">${escapeHtml(caption)}</p>`
+                : '';
+
+            let mediaWrapper = '';
+            if (currentMediaType === 'image') {
+                mediaWrapper = `
+                    <div contenteditable="false" style="margin: 1rem 0;">
+                        <img src="${src}" alt="${escapeHtml(caption || 'Gambar Artikel')}" style="max-height: 450px; margin: 0 auto;" onerror="this.onerror=null;this.src='https://placehold.co/800x400/e2e8f0/475569?text=Gambar+Tidak+Valid';">
+                        ${captionHtml}
+                    </div><p><br></p>
+                `;
+            } else {
+                const ytEmbed = !isLocalFile ? extractYouTubeEmbedUrl(src) : null;
+                if (ytEmbed) {
+                    mediaWrapper = `
+                        <div contenteditable="false" style="margin: 1rem 0;">
+                            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:0.75rem;">
+                                <iframe src="${ytEmbed}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+                            </div>
+                            ${captionHtml}
+                        </div><p><br></p>
+                    `;
+                } else {
+                    mediaWrapper = `
+                        <div contenteditable="false" style="margin: 1rem 0;">
+                            <video src="${src}" controls style="width:100%;max-height:450px;background:#0f172a;"></video>
+                            ${captionHtml}
+                        </div><p><br></p>
+                    `;
+                }
+            }
+
+            document.execCommand('insertHTML', false, mediaWrapper);
+            showToast(`${currentMediaType === 'image' ? 'Gambar' : 'Video'} berhasil disisipkan ke dalam konten!`, 'success');
+        }
+
+        // Publikasi Artikel -> Simpan ke localStorage + Buat File ARTIKEL_XXX.html + Arahkan ke index.html
+        async function handlePublishArticle(event) {
+            event.preventDefault();
+
+            const titleInput = document.getElementById('article-title');
+            const categorySelect = document.getElementById('article-category');
+            const editor = document.getElementById('article-rich-editor');
+
+            const title = titleInput.value.trim();
+            const category = categorySelect.value.trim();
+            const htmlContent = editor.innerHTML.trim();
+            const plainText = editor.textContent.trim();
+
+            if (!title) {
+                showToast('Judul artikel wajib diisi.', 'error');
+                titleInput.focus();
+                return;
+            }
+
+            if (!category) {
+                showToast('Silakan pilih atau tambahkan kategori terlebih dahulu.', 'error');
+                categorySelect.focus();
+                return;
+            }
+
+            const hasMedia = editor.querySelector('img, video, iframe') !== null;
+            if (!plainText && !hasMedia) {
+                showToast('Isi konten artikel tidak boleh kosong.', 'error');
+                editor.focus();
+                return;
+            }
+
+            const firstImgEl = editor.querySelector('img');
+            const firstImageSrc = firstImgEl ? firstImgEl.getAttribute('src') : null;
+            const hasVideo = editor.querySelector('video, iframe') !== null;
+            const generated = generateNextArticleId();
+
+            const newArticle = {
+                id: generated.id,
+                fileName: generated.fileName,
+                filePath: generated.filePath,
+                title,
+                category,
+                htmlContent,
+                plainText,
+                firstImageSrc,
+                hasVideo,
+                createdAt: new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                })
+            };
+
+            articles.unshift(newArticle);
+            saveDataToStorage();
+            await createSeparateArticleHtmlFile(newArticle);
+            showToast(`File ${generated.filePath} berhasil dibuat! Mengalihkan ke Daftar Artikel...`, 'success');
+
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 900);
+        }
+
+        // Manajemen Kategori
+        function openCategoryModal() {
+            const modal = document.getElementById('category-modal');
+            const input = document.getElementById('new-category-name');
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeCategoryModal() {
+            const modal = document.getElementById('category-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddCategory(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-category-name');
+            const newCat = input.value.trim();
+
+            if (!newCat) return;
+
+            const exists = categories.some(c => c.toLowerCase() === newCat.toLowerCase());
+            if (exists) {
+                showToast('Kategori tersebut sudah ada.', 'error');
+                return;
+            }
+
+            categories.push(newCat);
+            saveDataToStorage();
+            renderCategorySelect(newCat);
+            closeCategoryModal();
+            showToast(`Kategori "${newCat}" berhasil ditambahkan!`, 'success');
+        }
+
+        function renderCategorySelect(selectedValue = '') {
+            const select = document.getElementById('article-category');
+            const emptyBadge = document.getElementById('category-empty-badge');
+            if (!select) return;
+
+            select.innerHTML = '';
+
+            if (categories.length === 0) {
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = '-- Belum ada kategori (Silakan Add Category) --';
+                select.appendChild(defaultOpt);
+                if (emptyBadge) emptyBadge.classList.remove('hidden');
+            } else {
+                const placeholderOpt = document.createElement('option');
+                placeholderOpt.value = '';
+                placeholderOpt.textContent = '-- Pilih Kategori --';
+                select.appendChild(placeholderOpt);
+
+                categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat;
+                    opt.textContent = cat;
+                    if (cat === selectedValue) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                if (emptyBadge) emptyBadge.classList.add('hidden');
+            }
+
+            updateDeleteCategoryBtn();
+        }
+
+        function updateDeleteCategoryBtn() {
+            const select = document.getElementById('article-category');
+            const deleteBtn = document.getElementById('btn-delete-category');
+            if (!select || !deleteBtn) return;
+
+            if (select.value) {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.classList.add('inline-flex');
+            } else {
+                deleteBtn.classList.add('hidden');
+                deleteBtn.classList.remove('inline-flex');
+            }
+        }
+
+        function handleDeleteSelectedCategory() {
+            const select = document.getElementById('article-category');
+            const targetCat = select ? select.value : '';
+            if (!targetCat) return;
+
+            categories = categories.filter(c => c !== targetCat);
+            saveDataToStorage();
+            renderCategorySelect('');
+            showToast(`Kategori "${targetCat}" berhasil dihapus.`, 'success');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const existing = document.getElementById('app-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'app-toast';
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = `fixed bottom-5 right-5 z-50 ${bgClass} text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-all`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                if (toast && toast.parentNode) toast.remove();
+            }, 3200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedData();
+            renderCategorySelect();
+        });
+    </script>
+</body>
+</html>
