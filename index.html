@@ -484,16 +484,24 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadSavedData();
-            renderCategoryFilterBar();
-            renderArticlesList();
-            syncFromPostingFolder();
+            try {
+                loadSavedData();
+                renderCategoryFilterBar();
+                renderArticlesList();
+                syncFromPostingFolder();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
         });
 
         window.addEventListener('storage', () => {
-            loadSavedData();
-            renderCategoryFilterBar();
-            renderArticlesList();
+            try {
+                loadSavedData();
+                renderCategoryFilterBar();
+                renderArticlesList();
+            } catch (err) {
+                console.error('Storage sync error:', err);
+            }
         });
     </script>
 </body>
