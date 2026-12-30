@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T09:21:28.106Z",
+  "updatedAt": "2026-12-30T09:23:50.197Z",
   "categories": [
     "TESTAJA",
     "RATE",
@@ -7,6 +7,18 @@
     "INFORMASI"
   ],
   "articles": [
+    {
+      "id": "ARTIKEL015",
+      "fileName": "ARTIKEL_015.html",
+      "filePath": "/POSTING/ARTIKEL_015.html",
+      "title": "RATE SINGAPORE",
+      "category": "RATE",
+      "htmlContent": "RATE SINGAPORE",
+      "plainText": "RATE SINGAPORE",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
     {
       "id": "ARTIKEL014",
       "fileName": "ARTIKEL_014.html",
