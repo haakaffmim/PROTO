@@ -429,40 +429,54 @@
         }
 
         function openGithubSettingsModal() {
-            const cfg = getGithubConfig();
-            if (cfg) {
-                document.getElementById('gh-owner').value = cfg.owner || '';
-                document.getElementById('gh-repo').value = cfg.repo || '';
-                document.getElementById('gh-branch').value = cfg.branch || 'main';
-                document.getElementById('gh-token').value = cfg.token || '';
+            try {
+                const cfg = getGithubConfig();
+                if (cfg) {
+                    document.getElementById('gh-owner').value = cfg.owner || '';
+                    document.getElementById('gh-repo').value = cfg.repo || '';
+                    document.getElementById('gh-branch').value = cfg.branch || 'main';
+                    document.getElementById('gh-token').value = cfg.token || '';
+                }
+                const modal = document.getElementById('github-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            } catch (e) {
+                console.error(e);
             }
-            const modal = document.getElementById('github-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
         }
 
         function closeGithubSettingsModal() {
             const modal = document.getElementById('github-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
         function handleSaveGithubSettings(event) {
             event.preventDefault();
-            const cfg = {
-                owner: document.getElementById('gh-owner').value.trim(),
-                repo: document.getElementById('gh-repo').value.trim(),
-                branch: document.getElementById('gh-branch').value.trim() || 'main',
-                token: document.getElementById('gh-token').value.trim()
-            };
-            window.localStorage.setItem(STORAGE_KEY_GITHUB, JSON.stringify(cfg));
-            updateGithubStatusBadge();
-            closeGithubSettingsModal();
-            showToast('Konfigurasi GitHub Auto-Commit berhasil disimpan!', 'success');
+            try {
+                const cfg = {
+                    owner: document.getElementById('gh-owner').value.trim(),
+                    repo: document.getElementById('gh-repo').value.trim(),
+                    branch: document.getElementById('gh-branch').value.trim() || 'main',
+                    token: document.getElementById('gh-token').value.trim()
+                };
+                window.localStorage.setItem(STORAGE_KEY_GITHUB, JSON.stringify(cfg));
+                updateGithubStatusBadge();
+                closeGithubSettingsModal();
+                showToast('Konfigurasi GitHub Auto-Commit berhasil disimpan!', 'success');
+            } catch (e) {
+                showToast('Gagal menyimpan konfigurasi: ' + e.message, 'error');
+            }
         }
 
         function clearGithubSettings() {
-            window.localStorage.removeItem(STORAGE_KEY_GITHUB);
+            try {
+                window.localStorage.removeItem(STORAGE_KEY_GITHUB);
+            } catch (e) {}
             updateGithubStatusBadge();
             closeGithubSettingsModal();
             showToast('Koneksi GitHub dihapus.', 'success');
@@ -964,11 +978,17 @@
                     submitBtn.innerHTML = '<span>Mengirim ke GitHub...</span>';
                 }
                 const remoteManifest = await fetchRemotePostingManifest(ghCfg);
-                if (remoteManifest && Array.isArray(remoteManifest.articles)) {
-                    const mergedMap = new Map();
-                    remoteManifest.articles.forEach(a => mergedMap.set(a.id, a));
-                    articles.forEach(a => mergedMap.set(a.id, a));
-                    articles = Array.from(mergedMap.values());
+                if (remoteManifest) {
+                    if (Array.isArray(remoteManifest.categories)) {
+                        const catSet = new Set([...remoteManifest.categories, ...categories]);
+                        categories = Array.from(catSet);
+                    }
+                    if (Array.isArray(remoteManifest.articles)) {
+                        const mergedMap = new Map();
+                        remoteManifest.articles.forEach(a => mergedMap.set(a.id, a));
+                        articles.forEach(a => mergedMap.set(a.id, a));
+                        articles = Array.from(mergedMap.values());
+                    }
                 }
             }
 
