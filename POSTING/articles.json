@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T09:23:50.197Z",
+  "updatedAt": "2026-12-30T09:24:17.989Z",
   "categories": [
     "TESTAJA",
     "RATE",
@@ -7,6 +7,18 @@
     "INFORMASI"
   ],
   "articles": [
+    {
+      "id": "ARTIKEL016",
+      "fileName": "ARTIKEL_016.html",
+      "filePath": "/POSTING/ARTIKEL_016.html",
+      "title": "CARA OUTBOUND",
+      "category": "TUTORIAL",
+      "htmlContent": "BERIKUT TUTORIAL OUTBOUND",
+      "plainText": "BERIKUT TUTORIAL OUTBOUND",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
     {
       "id": "ARTIKEL015",
       "fileName": "ARTIKEL_015.html",
