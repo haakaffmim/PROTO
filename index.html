@@ -152,6 +152,14 @@
         let selectedFilterCategory = 'ALL';
         let searchQuery = '';
 
+        function showListView() {
+            const viewDetail = document.getElementById('view-detail');
+            const viewList = document.getElementById('view-list');
+            if (viewDetail) viewDetail.classList.add('hidden');
+            if (viewList) viewList.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function loadSavedData() {
             try {
                 const savedCats = localStorage.getItem(STORAGE_KEY_CATEGORIES);
@@ -165,12 +173,152 @@
             }
         }
 
-        function showListView() {
-            document.getElementById('view-list').classList.remove('hidden');
-            document.getElementById('view-detail').classList.add('hidden');
+        // Otomatis membaca dan menyinkronkan seluruh file artikel dari folder /POSTING/
+        async function syncFromPostingFolder() {
+            let loadedFromManifest = false;
+
+            // 1. Cek POSTING/articles.json di server / GitHub Pages (dengan cache-busting)
+            try {
+                const res = await fetch('POSTING/articles.json?t=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    const remoteData = await res.json();
+                    if (remoteData && Array.isArray(remoteData.articles)) {
+                        articles = remoteData.articles;
+                        if (Array.isArray(remoteData.categories)) {
+                            remoteData.categories.forEach(cat => {
+                                if (!categories.includes(cat)) categories.push(cat);
+                            });
+                        }
+                        loadedFromManifest = true;
+                    }
+                }
+            } catch (e) {
+                // Lanjut ke pemindaian file HTML langsung di /POSTING/
+            }
+
+            // 1b. Jika GitHub Pages masih delay CDN, cek langsung via GitHub API bila konfigurasi tersedia
+            if (!loadedFromManifest) {
+                try {
+                    const rawCfg = localStorage.getItem('cari_artikel_github_cfg_v1');
+                    const ghCfg = rawCfg ? JSON.parse(rawCfg) : null;
+                    if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+                        const apiRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/POSTING/articles.json?ref=${encodeURIComponent(ghCfg.branch || 'main')}`, {
+                            headers: {
+                                'Authorization': `Bearer ${ghCfg.token}`,
+                                'Accept': 'application/vnd.github+json'
+                            }
+                        });
+                        if (apiRes.ok) {
+                            const meta = await apiRes.json();
+                            const binStr = atob(meta.content.replace(/\n/g, ''));
+                            const bytes = new Uint8Array(binStr.length);
+                            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                            const remoteData = JSON.parse(new TextDecoder().decode(bytes));
+                            if (remoteData && Array.isArray(remoteData.articles)) {
+                                articles = remoteData.articles;
+                                loadedFromManifest = true;
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Pindai langsung file POSTING/ARTIKEL_001.html, ARTIKEL_002.html, dst. secara berurutan
+            if (!loadedFromManifest) {
+                const scannedArticles = [];
+                let consecutiveMisses = 0;
+
+                for (let i = 1; i <= 200; i++) {
+                    const numStr = String(i).padStart(3, '0');
+                    const fileName = `ARTIKEL_${numStr}.html`;
+                    const relPath = `POSTING/${fileName}`;
+
+                    try {
+                        const res = await fetch(`${relPath}?t=${Date.now()}`, { cache: 'no-store' });
+                        if (!res.ok) {
+                            consecutiveMisses++;
+                            if (consecutiveMisses >= 3) break;
+                            continue;
+                        }
+                        consecutiveMisses = 0;
+                        const htmlText = await res.text();
+                        const parsed = parseStandalonePostingHtml(htmlText, `ARTIKEL${numStr}`, fileName);
+                        if (parsed) {
+                            scannedArticles.unshift(parsed);
+                            if (parsed.category && !categories.includes(parsed.category)) {
+                                categories.push(parsed.category);
+                            }
+                        }
+                    } catch (err) {
+                        break;
+                    }
+                }
+
+                if (scannedArticles.length > 0) {
+                    articles = scannedArticles;
+                }
+            }
+
+            // Pastikan semua kategori dari artikel yang ditemukan masuk ke filter bar
+            articles.forEach(art => {
+                if (art.category && !categories.includes(art.category)) {
+                    categories.push(art.category);
+                }
+            });
+
+            try {
+                localStorage.setItem(STORAGE_KEY_ARTICLES, JSON.stringify(articles));
+                localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+            } catch (e) {}
+
             renderCategoryFilterBar();
             renderArticlesList();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mengekstrak data judul, kategori, tanggal, dan isi konten dari file /POSTING/ARTIKEL_XXX.html
+        function parseStandalonePostingHtml(htmlText, fallbackId, fileName) {
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, 'text/html');
+                const titleEl = doc.querySelector('h1');
+                const contentEl = doc.querySelector('.article-rendered-content');
+                const badges = doc.querySelectorAll('article span');
+
+                let id = fallbackId;
+                let category = 'Umum';
+                let createdAt = '';
+
+                if (badges.length >= 1) {
+                    id = badges[0].textContent.replace(/^ID:\s*/i, '').trim() || fallbackId;
+                }
+                if (badges.length >= 2) {
+                    category = badges[1].textContent.trim() || 'Umum';
+                }
+                if (badges.length >= 4) {
+                    createdAt = badges[3].textContent.trim();
+                }
+
+                const title = titleEl ? titleEl.textContent.trim() : id;
+                const htmlContent = contentEl ? contentEl.innerHTML.trim() : '';
+                const plainText = contentEl ? contentEl.textContent.trim() : '';
+                const firstImg = contentEl ? contentEl.querySelector('img') : null;
+                const hasVideo = contentEl ? contentEl.querySelector('video, iframe') !== null : false;
+
+                return {
+                    id,
+                    fileName,
+                    filePath: `/POSTING/${fileName}`,
+                    title,
+                    category,
+                    htmlContent,
+                    plainText,
+                    firstImageSrc: firstImg ? firstImg.getAttribute('src') : null,
+                    hasVideo,
+                    createdAt
+                };
+            } catch (e) {
+                return null;
+            }
         }
 
         function renderCategoryFilterBar() {
@@ -279,7 +427,7 @@
                         </div>
                     </div>
                     <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <span class="font-mono text-[11px] text-slate-500 truncate max-w-[160px]" title="${escapeHtml(articlePath)}">${escapeHtml(articlePath)}</span>
+                        <a href="POSTING/${escapeHtml(article.fileName || (article.id + '.html'))}" target="_blank" onclick="event.stopPropagation()" class="font-mono text-[11px] text-slate-500 hover:text-indigo-600 hover:underline truncate max-w-[175px]" title="Buka file ${escapeHtml(articlePath)}">${escapeHtml(articlePath)}</a>
                         <span class="font-medium text-indigo-600 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
                             Baca <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                         </span>
@@ -306,9 +454,9 @@
                         <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
                             ${escapeHtml(article.category)}
                         </span>
-                        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            ${escapeHtml(articlePath)}
-                        </span>
+                        <a href="POSTING/${escapeHtml(article.fileName || (article.id + '.html'))}" target="_blank" class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">
+                            ${escapeHtml(articlePath)} ↗
+                        </a>
                         <span class="text-xs text-slate-400">•</span>
                         <span class="text-xs text-slate-500">${escapeHtml(article.createdAt || '')}</span>
                     </div>
@@ -339,6 +487,7 @@
             loadSavedData();
             renderCategoryFilterBar();
             renderArticlesList();
+            syncFromPostingFolder();
         });
 
         window.addEventListener('storage', () => {
