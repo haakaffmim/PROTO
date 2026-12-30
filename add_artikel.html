@@ -83,12 +83,17 @@
     <!-- KONTEN UTAMA FORM ADD ARTICLE              -->
     <!-- ========================================== -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <!-- Tombol Kembali ke index.html -->
-        <div>
+        <!-- Tombol Kembali & Pengaturan GitHub Auto-Commit -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <a href="index.html" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
                 <span>Kembali ke Daftar Artikel</span>
             </a>
+
+            <button type="button" onclick="openGithubSettingsModal()" id="btn-github-status" class="inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-sm transition-all">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span id="github-status-text">Setup GitHub Auto-Commit</span>
+            </button>
         </div>
 
         <!-- Kartu Form Utama -->
@@ -330,17 +335,183 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- MODAL PENGATURAN GITHUB AUTO-COMMIT        -->
+    <!-- ========================================== -->
+    <div id="github-modal" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-slate-900 text-white p-2 rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900">GitHub Auto-Commit</h3>
+                        <p class="text-[11px] text-slate-500">Otomatis push ke folder <code>/POSTING/</code> saat publish</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGithubSettingsModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="handleSaveGithubSettings(event)" class="p-5 space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-medium text-slate-700">Username / Owner</label>
+                        <input type="text" id="gh-owner" placeholder="misal: usernameku" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" required>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-medium text-slate-700">Nama Repository</label>
+                        <input type="text" id="gh-repo" placeholder="misal: blog-artikel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" required>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-medium text-slate-700">Branch</label>
+                    <input type="text" id="gh-branch" value="main" placeholder="main atau gh-pages" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-medium text-slate-700">Personal Access Token (PAT - Scope: repo)</label>
+                    <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" required>
+                    <p class="text-[11px] text-slate-500">Token hanya disimpan di browser lokal Anda (localStorage).</p>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" onclick="clearGithubSettings()" class="text-xs font-medium text-rose-600 hover:underline">
+                        Hapus Koneksi
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeGithubSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                            Simpan Konfigurasi
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- SCRIPT LOGIKA ADD ARTIKEL                  -->
     <!-- ========================================== -->
     <script>
         const STORAGE_KEY_ARTICLES = 'cari_artikel_data_v1';
         const STORAGE_KEY_CATEGORIES = 'cari_artikel_categories_v1';
         const STORAGE_KEY_COUNTER = 'cari_artikel_counter_v1';
+        const STORAGE_KEY_GITHUB = 'cari_artikel_github_cfg_v1';
 
         let categories = [];
         let articles = [];
         let currentMediaType = 'image';
         let savedEditorRange = null;
+
+        function getGithubConfig() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY_GITHUB);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function updateGithubStatusBadge() {
+            const cfg = getGithubConfig();
+            const textEl = document.getElementById('github-status-text');
+            const btnEl = document.getElementById('btn-github-status');
+            if (!textEl || !btnEl) return;
+
+            if (cfg && cfg.owner && cfg.repo && cfg.token) {
+                textEl.textContent = 'GitHub Terhubung: ' + cfg.owner + '/' + cfg.repo;
+                btnEl.className = 'inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 shadow-sm transition-all';
+            } else {
+                textEl.textContent = 'Setup GitHub Auto-Commit';
+                btnEl.className = 'inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-sm transition-all';
+            }
+        }
+
+        function openGithubSettingsModal() {
+            const cfg = getGithubConfig();
+            if (cfg) {
+                document.getElementById('gh-owner').value = cfg.owner || '';
+                document.getElementById('gh-repo').value = cfg.repo || '';
+                document.getElementById('gh-branch').value = cfg.branch || 'main';
+                document.getElementById('gh-token').value = cfg.token || '';
+            }
+            const modal = document.getElementById('github-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGithubSettingsModal() {
+            const modal = document.getElementById('github-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSaveGithubSettings(event) {
+            event.preventDefault();
+            const cfg = {
+                owner: document.getElementById('gh-owner').value.trim(),
+                repo: document.getElementById('gh-repo').value.trim(),
+                branch: document.getElementById('gh-branch').value.trim() || 'main',
+                token: document.getElementById('gh-token').value.trim()
+            };
+            window.localStorage.setItem(STORAGE_KEY_GITHUB, JSON.stringify(cfg));
+            updateGithubStatusBadge();
+            closeGithubSettingsModal();
+            showToast('Konfigurasi GitHub Auto-Commit berhasil disimpan!', 'success');
+        }
+
+        function clearGithubSettings() {
+            window.localStorage.removeItem(STORAGE_KEY_GITHUB);
+            updateGithubStatusBadge();
+            closeGithubSettingsModal();
+            showToast('Koneksi GitHub dihapus.', 'success');
+        }
+
+        function encodeBase64Unicode(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binString = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binString += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binString);
+        }
+
+        // Commit otomatis file HTML artikel & database index ke repositori GitHub via GitHub REST API
+        async function commitFileToGithub(cfg, repoFilePath, contentString, commitMessage) {
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${repoFilePath}`;
+            const headers = {
+                'Authorization': `Bearer ${cfg.token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            let existingSha = null;
+            const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+            if (checkRes.ok) {
+                const existingData = await checkRes.json();
+                existingSha = existingData.sha;
+            }
+
+            const payload = {
+                message: commitMessage,
+                content: encodeBase64Unicode(contentString),
+                branch: cfg.branch
+            };
+            if (existingSha) payload.sha = existingSha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(payload)
+            });
+
+            if (!putRes.ok) {
+                const errData = await putRes.json().catch(() => ({}));
+                throw new Error(errData.message || `HTTP ${putRes.status}`);
+            }
+            return await putRes.json();
+        }
 
         function loadSavedData() {
             try {
@@ -349,9 +520,94 @@
                 categories = savedCats ? JSON.parse(savedCats) : [];
                 articles = savedArts ? JSON.parse(savedArts) : [];
             } catch (e) {
-                console.warn('localStorage tidak tersedia, menggunakan memori sementara:', e);
-                categories = categories || [];
-                articles = articles || [];
+                categories = [];
+                articles = [];
+            }
+        }
+
+        function openCategoryModal() {
+            const modal = document.getElementById('category-modal');
+            const input = document.getElementById('new-category-name');
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            setTimeout(() => {
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function closeCategoryModal() {
+            const modal = document.getElementById('category-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleAddCategory(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-category-name');
+            const newCat = input ? input.value.trim() : '';
+            if (!newCat) return;
+
+            const exists = categories.some(c => c.toLowerCase() === newCat.toLowerCase());
+            if (exists) {
+                showToast('Kategori tersebut sudah ada.', 'error');
+                return;
+            }
+
+            categories.push(newCat);
+            saveDataToStorage();
+            renderCategorySelect(newCat);
+            closeCategoryModal();
+            showToast(`Kategori "${newCat}" berhasil ditambahkan!`, 'success');
+        }
+
+        function renderCategorySelect(selectedValue = '') {
+            const select = document.getElementById('article-category');
+            const emptyBadge = document.getElementById('category-empty-badge');
+            if (!select) return;
+
+            select.innerHTML = '';
+
+            if (categories.length === 0) {
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = '-- Belum ada kategori (Silakan Add Category) --';
+                select.appendChild(defaultOpt);
+                if (emptyBadge) emptyBadge.classList.remove('hidden');
+            } else {
+                const placeholderOpt = document.createElement('option');
+                placeholderOpt.value = '';
+                placeholderOpt.textContent = '-- Pilih Kategori --';
+                select.appendChild(placeholderOpt);
+
+                categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat;
+                    opt.textContent = cat;
+                    if (cat === selectedValue) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                if (emptyBadge) emptyBadge.classList.add('hidden');
+            }
+
+            updateDeleteCategoryBtn();
+        }
+
+        function updateDeleteCategoryBtn() {
+            const select = document.getElementById('article-category');
+            const deleteBtn = document.getElementById('btn-delete-category');
+            if (!select || !deleteBtn) return;
+
+            if (select.value) {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.classList.add('inline-flex');
+            } else {
+                deleteBtn.classList.add('hidden');
+                deleteBtn.classList.remove('inline-flex');
             }
         }
 
@@ -440,8 +696,29 @@
 
         async function createSeparateArticleHtmlFile(article) {
             const standaloneHtml = buildStandaloneArticleHtml(article);
+            const ghCfg = getGithubConfig();
 
-            // Gunakan showDirectoryPicker untuk membuat & menyimpan langsung ke sub-folder /POSTING/ jika didukung browser
+            // Prioritas 1: Commit langsung ke repositori GitHub (folder POSTING/) tanpa dialog pilih folder
+            if (ghCfg && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+                showToast(`Sedang commit otomatis POSTING/${article.fileName} ke GitHub...`, 'success');
+                await commitFileToGithub(
+                    ghCfg,
+                    `POSTING/${article.fileName}`,
+                    standaloneHtml,
+                    `feat: publish ${article.id} - ${article.title}`
+                );
+                // Sinkronkan juga daftar artikel & kategori agar bisa tampil otomatis di GitHub Pages
+                const manifestJson = JSON.stringify({ categories, articles }, null, 2);
+                await commitFileToGithub(
+                    ghCfg,
+                    'POSTING/articles.json',
+                    manifestJson,
+                    `chore: update index artikel (${article.id})`
+                );
+                return true;
+            }
+
+            // Prioritas 2: Gunakan showDirectoryPicker untuk membuat & menyimpan langsung ke sub-folder /POSTING/ secara lokal
             if (typeof window.showDirectoryPicker === 'function') {
                 try {
                     const rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
@@ -696,93 +973,14 @@
 
             articles.unshift(newArticle);
             saveDataToStorage();
-            await createSeparateArticleHtmlFile(newArticle);
-            showToast(`File ${generated.filePath} berhasil dibuat! Mengalihkan ke Daftar Artikel...`, 'success');
-
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 900);
-        }
-
-        // Manajemen Kategori
-        function openCategoryModal() {
-            const modal = document.getElementById('category-modal');
-            const input = document.getElementById('new-category-name');
-            input.value = '';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => input.focus(), 50);
-        }
-
-        function closeCategoryModal() {
-            const modal = document.getElementById('category-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleAddCategory(event) {
-            event.preventDefault();
-            const input = document.getElementById('new-category-name');
-            const newCat = input.value.trim();
-
-            if (!newCat) return;
-
-            const exists = categories.some(c => c.toLowerCase() === newCat.toLowerCase());
-            if (exists) {
-                showToast('Kategori tersebut sudah ada.', 'error');
-                return;
-            }
-
-            categories.push(newCat);
-            saveDataToStorage();
-            renderCategorySelect(newCat);
-            closeCategoryModal();
-            showToast(`Kategori "${newCat}" berhasil ditambahkan!`, 'success');
-        }
-
-        function renderCategorySelect(selectedValue = '') {
-            const select = document.getElementById('article-category');
-            const emptyBadge = document.getElementById('category-empty-badge');
-            if (!select) return;
-
-            select.innerHTML = '';
-
-            if (categories.length === 0) {
-                const defaultOpt = document.createElement('option');
-                defaultOpt.value = '';
-                defaultOpt.textContent = '-- Belum ada kategori (Silakan Add Category) --';
-                select.appendChild(defaultOpt);
-                if (emptyBadge) emptyBadge.classList.remove('hidden');
-            } else {
-                const placeholderOpt = document.createElement('option');
-                placeholderOpt.value = '';
-                placeholderOpt.textContent = '-- Pilih Kategori --';
-                select.appendChild(placeholderOpt);
-
-                categories.forEach(cat => {
-                    const opt = document.createElement('option');
-                    opt.value = cat;
-                    opt.textContent = cat;
-                    if (cat === selectedValue) opt.selected = true;
-                    select.appendChild(opt);
-                });
-                if (emptyBadge) emptyBadge.classList.add('hidden');
-            }
-
-            updateDeleteCategoryBtn();
-        }
-
-        function updateDeleteCategoryBtn() {
-            const select = document.getElementById('article-category');
-            const deleteBtn = document.getElementById('btn-delete-category');
-            if (!select || !deleteBtn) return;
-
-            if (select.value) {
-                deleteBtn.classList.remove('hidden');
-                deleteBtn.classList.add('inline-flex');
-            } else {
-                deleteBtn.classList.add('hidden');
-                deleteBtn.classList.remove('inline-flex');
+            try {
+                await createSeparateArticleHtmlFile(newArticle);
+                showToast(`File ${generated.filePath} berhasil dipublikasikan! Mengalihkan...`, 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (err) {
+                showToast(`Gagal commit ke GitHub: ${err.message}`, 'error');
             }
         }
 
@@ -824,6 +1022,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadSavedData();
+            updateGithubStatusBadge();
             renderCategorySelect();
         });
     </script>
