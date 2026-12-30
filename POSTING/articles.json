@@ -1,9 +1,22 @@
 {
   "categories": [
     "TESTAJA",
-    "RATE"
+    "RATE",
+    "TUTORIAL"
   ],
   "articles": [
+    {
+      "id": "ARTIKEL013",
+      "fileName": "ARTIKEL_013.html",
+      "filePath": "/POSTING/ARTIKEL_013.html",
+      "title": "CARA INBOUND",
+      "category": "TUTORIAL",
+      "htmlContent": "TUTORIAL INBOUND",
+      "plainText": "TUTORIAL INBOUND",
+      "firstImageSrc": null,
+      "hasVideo": false,
+      "createdAt": "30 Des 2026"
+    },
     {
       "id": "ARTIKEL012",
       "fileName": "ARTIKEL_012.html",
